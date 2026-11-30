@@ -5,12 +5,17 @@ const name = 'Kellan';
 const letters = name.split('');
 ---
 
+<!--
+    The splash screen is decoration: the name is also the <h1> of the page, so
+    the splash is hidden from assistive technology and is not a heading.
+-->
 <div
     id="splash-screen"
+    aria-hidden="true"
     class="bp-grid fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden"
 >
     <div class="overflow-hidden p-4">
-        <h1
+        <div
             class="splash-text flex font-kaftan text-7xl tracking-tight sm:text-9xl lg:text-[17rem]"
         >
             {
@@ -23,7 +28,7 @@ const letters = name.split('');
                     </span>
                 ))
             }
-        </h1>
+        </div>
     </div>
 
     <!--

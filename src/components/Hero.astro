@@ -1,8 +1,9 @@
 ---
 import profileImg from '@/images/kellan.jpeg';
+import type { profile as profileData } from '@/data/content';
 
 interface Props {
-    profile: any;
+    profile: typeof profileData;
     about: string;
 }
 
@@ -62,9 +63,13 @@ const linkClass =
         class="border-outline-variant hidden flex-col md:col-span-4 md:flex md:border-l"
     >
         <div class="bg-surface-container-low relative aspect-3/4 w-full overflow-hidden">
+            {/* The largest image in the first view on wide screens: fetch it first. */}
             <img
                 src={profileImg.src}
                 alt={profile.name}
+                width={profileImg.width}
+                height={profileImg.height}
+                fetchpriority="high"
                 class="absolute inset-0 h-full w-full object-cover"
             />
         </div>

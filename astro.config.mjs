@@ -6,6 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 // A fully static site. Wrangler serves dist/ as Workers static assets, so no
 // adapter is needed.
 export default defineConfig({
+  // The production origin, for canonical and Open Graph URLs.
+  site: "https://kellanstevens.com",
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

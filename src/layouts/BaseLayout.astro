@@ -2,6 +2,7 @@
 /* eslint-disable astro/no-set-html-directive */
 import '@/styles/global.css';
 import themeInit from '@/scripts/core/theme-init.ts?raw';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import SplashScreen from '@/components/SplashScreen.astro';
 
 interface Props {
@@ -10,18 +11,35 @@ interface Props {
 }
 
 const { title, description = 'Resume' } = Astro.props;
+const canonical = Astro.site
+    ? new URL(Astro.url.pathname, Astro.site).href
+    : undefined;
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="motion-safe:scroll-smooth">
     <head>
         <meta charset="utf-8" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="description" content={description} />
-        <meta name="generator" content={Astro.generator} />
-        <title>{title}</title>
+        <!-- "light dark" follows the system; theme-init pins "light" or "dark" -->
+        <meta name="color-scheme" content="light dark" />
         <script is:inline set:html={themeInit} />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        {canonical && <link rel="canonical" href={canonical} />}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        {canonical && <meta property="og:url" content={canonical} />}
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link
+            rel="preload"
+            href={interLatin}
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <meta name="generator" content={Astro.generator} />
     </head>
     <body class="bg-background bp-grid min-h-screen font-sans antialiased">
         <SplashScreen />

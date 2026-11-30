@@ -10,10 +10,24 @@
     animation: splashFailsafe 0s 6s forwards;
 }
 
+/* Without scripting nothing removes the splash screen, so it never shows. */
+@media (scripting: none) {
+    #splash-screen {
+        display: none;
+    }
+}
+
+/* The name fades in. It also rises, unless the user asks for less motion. */
 .splash-text {
     opacity: 0;
-    transform: translateY(100%);
-    animation: textFadeInUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    animation: textFadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .splash-text {
+        translate: 0 100%;
+        animation-name: textFadeInUp;
+    }
 }
 
 /*
@@ -108,13 +122,19 @@
     }
 }
 
+@keyframes textFadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
 @keyframes textFadeInUp {
     from {
         opacity: 0;
-        transform: translateY(100%);
+        translate: 0 100%;
     }
     to {
         opacity: 1;
-        transform: translateY(0%);
+        translate: 0 0;
     }
 }
