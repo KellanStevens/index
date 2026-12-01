@@ -9,27 +9,33 @@ import {
 
 <div class="relative" id="theme-toggle-container">
     <button
+        type="button"
         id="theme-toggle-btn"
         class="focus-visible:ring-ring border-outline text-on-surface hover:bg-surface-container-high inline-flex h-10 w-10 items-center justify-center border transition-colors focus-visible:ring-1 focus-visible:outline-none"
-        aria-label="Toggle theme"
+        aria-label="Choose theme"
+        aria-controls="theme-dropdown"
+        aria-expanded="false"
     >
         <HugeiconsIcon
             icon={Moon02Icon}
             size={20}
             strokeWidth={2}
             id="theme-icon-dark"
+            aria-hidden="true"
         />
         <HugeiconsIcon
             icon={Sun01Icon}
             size={20}
             strokeWidth={2}
             id="theme-icon-light"
+            aria-hidden="true"
         />
         <HugeiconsIcon
             icon={ModernTvIcon}
             size={20}
             strokeWidth={2}
             id="theme-icon-system"
+            aria-hidden="true"
         />
     </button>
 
@@ -37,26 +43,30 @@ import {
         id="theme-dropdown"
         class="border-outline bg-surface text-on-surface absolute top-full right-0 z-50 mt-2 hidden min-w-32 border p-1"
     >
-        <button data-theme-value="light" class="hover:bg-surface-container-high relative flex w-full cursor-pointer items-center gap-2 px-3 py-2 font-mono text-xs uppercase transition-colors outline-none select-none">
-            <HugeiconsIcon icon={Sun01Icon} size={16} strokeWidth={2} />
+        <button type="button" data-theme-value="light" aria-pressed="false" class="hover:bg-surface-container-high focus-visible:bg-surface-container-high focus-visible:ring-ring focus-visible:ring-1 relative flex w-full cursor-pointer items-center gap-2 px-3 py-2 font-mono text-xs uppercase transition-colors outline-none select-none">
+            <HugeiconsIcon icon={Sun01Icon} size={16} strokeWidth={2} aria-hidden="true" />
             Light
         </button>
-        <button data-theme-value="dark" class="hover:bg-surface-container-high relative flex w-full cursor-pointer items-center gap-2 px-3 py-2 font-mono text-xs uppercase transition-colors outline-none select-none">
-            <HugeiconsIcon icon={Moon02Icon} size={16} strokeWidth={2} />
+        <button type="button" data-theme-value="dark" aria-pressed="false" class="hover:bg-surface-container-high focus-visible:bg-surface-container-high focus-visible:ring-ring focus-visible:ring-1 relative flex w-full cursor-pointer items-center gap-2 px-3 py-2 font-mono text-xs uppercase transition-colors outline-none select-none">
+            <HugeiconsIcon icon={Moon02Icon} size={16} strokeWidth={2} aria-hidden="true" />
             Dark
         </button>
-        <button data-theme-value="system" class="hover:bg-surface-container-high relative flex w-full cursor-pointer items-center gap-2 px-3 py-2 font-mono text-xs uppercase transition-colors outline-none select-none">
-            <HugeiconsIcon icon={ModernTvIcon} size={16} strokeWidth={2} />
+        <button type="button" data-theme-value="system" aria-pressed="false" class="hover:bg-surface-container-high focus-visible:bg-surface-container-high focus-visible:ring-ring focus-visible:ring-1 relative flex w-full cursor-pointer items-center gap-2 px-3 py-2 font-mono text-xs uppercase transition-colors outline-none select-none">
+            <HugeiconsIcon icon={ModernTvIcon} size={16} strokeWidth={2} aria-hidden="true" />
             System
         </button>
     </div>
 </div>
 
 <script is:inline>
+    // A stored "light" or "dark" pins the theme; no stored value follows the
+    // system. theme-init in BaseLayout applies the stored value before paint.
     const STORAGE_KEY = 'theme';
     const container = document.getElementById('theme-toggle-container');
     const btn = document.getElementById('theme-toggle-btn');
     const dropdown = document.getElementById('theme-dropdown');
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const icons = {
         light: document.getElementById('theme-icon-light'),
         dark: document.getElementById('theme-icon-dark'),
@@ -65,16 +75,32 @@ import {
     const themeButtons = dropdown.querySelectorAll('[data-theme-value]');
 
     function getStoredTheme() {
-        if (typeof localStorage === 'undefined') return 'system';
-        const s = localStorage.getItem(STORAGE_KEY);
-        return s === 'light' || s === 'dark' || s === 'system' ? s : 'system';
+        try {
+            const s = localStorage.getItem(STORAGE_KEY);
+            return s === 'light' || s === 'dark' ? s : 'system';
+        } catch {
+            return 'system';
+        }
+    }
+
+    function storeTheme(theme) {
+        try {
+            if (theme === 'system') localStorage.removeItem(STORAGE_KEY);
+            else localStorage.setItem(STORAGE_KEY, theme);
+        } catch {
+            // Site data blocked: the theme still applies to this page.
+        }
     }
 
     function applyTheme(theme) {
-        const prefersDark = window.matchMedia(
-            '(prefers-color-scheme: dark)',
-        ).matches;
-        const dark = theme === 'dark' || (theme === 'system' && prefersDark);
+        // The <meta> drives color-scheme (see global.css); .dark drives tokens.
+        if (colorSchemeMeta) {
+            colorSchemeMeta.setAttribute(
+                'content',
+                theme === 'system' ? 'light dark' : theme,
+            );
+        }
+        const dark = theme === 'dark' || (theme === 'system' && mq.matches);
         document.documentElement.classList.toggle('dark', dark);
     }
 
@@ -83,43 +109,39 @@ import {
         if (icons[theme]) icons[theme].classList.remove('hidden');
 
         themeButtons.forEach((button) => {
-            if (button.dataset.themeValue === theme) {
-                button.classList.add(
-                    'text-primary',
-                    'font-medium',
-                    'bg-surface-container-highest',
-                );
-            } else {
-                button.classList.remove(
-                    'text-primary',
-                    'font-medium',
-                    'bg-surface-container-highest',
-                );
-            }
+            const active = button.dataset.themeValue === theme;
+            button.setAttribute('aria-pressed', String(active));
+            button.classList.toggle('text-primary', active);
+            button.classList.toggle('font-medium', active);
+            button.classList.toggle('bg-surface-container-highest', active);
         });
     }
 
     function selectTheme(chosen) {
-        localStorage.setItem(STORAGE_KEY, chosen);
+        storeTheme(chosen);
         applyTheme(chosen);
         updateActiveState(chosen);
-        closeDropdown();
+        closeDropdown(true);
     }
 
-    function toggleDropdown() {
-        dropdown.classList.toggle('hidden');
+    function openDropdown() {
+        dropdown.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
     }
 
-    function closeDropdown() {
+    function closeDropdown(restoreFocus) {
+        if (dropdown.classList.contains('hidden')) return;
         dropdown.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) btn.focus();
     }
 
-    const currentTheme = getStoredTheme();
-    updateActiveState(currentTheme);
+    updateActiveState(getStoredTheme());
 
     btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        toggleDropdown();
+        if (dropdown.classList.contains('hidden')) openDropdown();
+        else closeDropdown(false);
     });
 
     themeButtons.forEach((button) => {
@@ -129,15 +151,22 @@ import {
     });
 
     document.addEventListener('click', (e) => {
-        if (!container.contains(e.target)) {
-            closeDropdown();
-        }
+        if (!container.contains(e.target)) closeDropdown(false);
     });
 
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    container.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDropdown(true);
+    });
+
     mq.addEventListener('change', () => {
-        if (getStoredTheme() === 'system') {
-            applyTheme('system');
-        }
+        if (getStoredTheme() === 'system') applyTheme('system');
+    });
+
+    // Keep tabs in sync when the theme changes in another one.
+    window.addEventListener('storage', (e) => {
+        if (e.key !== STORAGE_KEY && e.key !== null) return;
+        const theme = getStoredTheme();
+        applyTheme(theme);
+        updateActiveState(theme);
     });
 </script>

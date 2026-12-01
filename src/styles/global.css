@@ -113,6 +113,25 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Native UI (scrollbars, form controls, the canvas) follows the theme. The
+ * base stays "light dark", the system preference; theme-init in BaseLayout
+ * sets <meta name="color-scheme"> to "light" or "dark" when the visitor pins
+ * one, and these rules map that back to the property.
+ */
+:root {
+    color-scheme: light dark;
+    scrollbar-color: var(--outline) var(--surface);
+
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+    }
+}
+
 :root {
     /* Blueprint drawings have square corners */
     --radius: 0rem;
@@ -257,6 +276,13 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Progressive enhancement: ignored where unsupported */
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 
@@ -404,17 +430,18 @@
     transition:
       opacity 0.2s ease-out,
       transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-      overlay 0.25s allow-discrete,
-      display 0.25s allow-discrete;
+      overlay 0.25s,
+      display 0.25s;
+    transition-behavior: allow-discrete;
   }
 
-  .bp-dialog[open] {
+  .bp-dialog[open]:not([data-closing]) {
     opacity: 1;
     transform: none;
   }
 
   @starting-style {
-    .bp-dialog[open] {
+    .bp-dialog[open]:not([data-closing]) {
       opacity: 0;
       transform: translateY(1rem) scale(0.96);
     }
@@ -422,18 +449,21 @@
 
   .bp-dialog::backdrop {
     opacity: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
     transition:
       opacity 0.25s ease-out,
-      overlay 0.25s allow-discrete,
-      display 0.25s allow-discrete;
+      overlay 0.25s,
+      display 0.25s;
+    transition-behavior: allow-discrete;
   }
 
-  .bp-dialog[open]::backdrop {
+  .bp-dialog[open]:not([data-closing])::backdrop {
     opacity: 1;
   }
 
   @starting-style {
-    .bp-dialog[open]::backdrop {
+    .bp-dialog[open]:not([data-closing])::backdrop {
       opacity: 0;
     }
   }
@@ -444,11 +474,6 @@
     .bp-detail-trigger:hover::after {
       transition: none;
     }
-  }
-
-  /* The page behind an open sheet does not scroll */
-  html:has(.bp-dialog[open]) {
-    overflow: hidden;
   }
 
   /* Dock links. The scroll observer in DockNav sets aria-current. */
