@@ -28,55 +28,43 @@ const links = [
     </nav>
 </div>
 
-<script is:inline>
-    document.addEventListener('DOMContentLoaded', () => {
-        const navLinks = document.querySelectorAll('.dock-link');
-        const sections = [...navLinks]
-            .map((link) =>
-                document.getElementById(link.getAttribute('href').slice(1)),
-            )
-            .filter(Boolean);
+<script>
+    // Marks the link of the section in view with aria-current="location". The
+    // active state is styled by .dock-link[aria-current] in global.css.
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.dock-link')];
+    const sections = links.flatMap((link) => {
+        const section = document.getElementById(link.hash.slice(1));
+        return section ? [section] : [];
+    });
 
-        const observerOptions = {
-            root: null,
-            rootMargin: '-20% 0px -70% 0px',
-            threshold: 0,
-        };
-
-        // The active state is styled by .dock-link[aria-current] in global.css.
-        const activateLink = (id) => {
-            navLinks.forEach((link) => {
-                if (link.getAttribute('href') === `#${id}`) {
-                    link.setAttribute('aria-current', 'location');
-                } else {
-                    link.removeAttribute('aria-current');
-                }
-            });
-        };
-
-        const observerCallback = (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    activateLink(entry.target.getAttribute('id'));
-                }
-            });
-        };
-
-        const observer = new IntersectionObserver(
-            observerCallback,
-            observerOptions,
-        );
-        sections.forEach((sec) => observer.observe(sec));
-
-        for (const sec of sections) {
-            const rect = sec.getBoundingClientRect();
-            if (
-                rect.top <= window.innerHeight * 0.3 &&
-                rect.bottom >= window.innerHeight * 0.3
-            ) {
-                activateLink(sec.id);
-                break;
+    const activate = (id: string | null) => {
+        for (const link of links) {
+            if (id !== null && link.hash === `#${id}`) {
+                link.setAttribute('aria-current', 'location');
+            } else {
+                link.removeAttribute('aria-current');
             }
         }
-    });
+    };
+
+    // A section is current while it crosses a band at 20-30% of the viewport
+    // height. The observer also reports the sections in the band at the start.
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    activate(entry.target.id);
+                } else if (
+                    // Back above the first section: no link is current.
+                    entry.target === sections[0] &&
+                    entry.rootBounds &&
+                    entry.boundingClientRect.top >= entry.rootBounds.bottom
+                ) {
+                    activate(null);
+                }
+            }
+        },
+        { rootMargin: '-20% 0px -70% 0px' },
+    );
+    for (const section of sections) observer.observe(section);
 </script>

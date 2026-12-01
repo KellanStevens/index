@@ -1,3 +1,14 @@
+# Security headers for every response. The CSP only sets directives that
+# cannot break the page (no script-src or style-src), since the page relies on
+# inline scripts and styles.
+/*
+  Content-Security-Policy: object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 # Astro fingerprints everything in /_astro/, so a file there never changes.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

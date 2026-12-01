@@ -19,7 +19,8 @@ const { skills, index } = Astro.props;
         </div>
         <!-- The grid is one pixel wider and taller than its frame, which hides the outer cell borders. -->
         <div class="overflow-hidden lg:col-span-9">
-            <ul class="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-3">
+            <!-- Safari drops list semantics from a list without bullets unless it has role="list". -->
+            <ul role="list" class="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-3">
                 {
                     skills.map((skill, i) => (
                         <li class="border-outline-variant hover:bg-surface-container-low/70 flex flex-col gap-6 border-r border-b p-4 transition-colors sm:p-6">
